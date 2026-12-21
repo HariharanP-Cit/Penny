@@ -1,3 +1,4 @@
+import {authorize} from "./windows/upstox.mjs"
 import {openWindow,protect} from './windows/desktop.mjs'
 import {join} from 'node:path'
 import {writeFileSync} from 'node:fs'
@@ -34,6 +35,7 @@ const ASSETS={fetch(req){
  let data=readFileSync(root+file)
  if(file==='app.js')data=data.toString().replaceAll('with GitHub','locally').replaceAll('cloud workspace','local workspace').replaceAll('sync to your private account','are saved on this computer').replaceAll('with-github','locally')
  if(desktop&&file==='app.js')data=data.replace(/^ card\('Optional data override'.*$/m,' providerSettings()+')+'\n'+readFileSync('windows/client.js','utf8')
+ if(file==='index.html')data=data.toString().replace('</html>','<script src=live.js></script></html>')
  const mime={html:'text/html',js:'text/javascript',json:'application/json',woff2:'font/woff2'}
  return new Response(data,{headers:{'Content-Type':mime[file.split('.').pop()]||'text/plain'}})
 }}
@@ -75,6 +77,7 @@ async function route(req){
  parts.push(chunk)
  }
  const body=Buffer.concat(parts)
+ if(method==='POST'&&url.pathname==='/upstox-stream')return authorize(body)
  if(url.pathname==='/signin-locally')return form()
  if(method==='POST'&&['/register','/login'].includes(url.pathname))return auth(url,body)
  if(url.pathname==='/signout-locally')url.pathname='/signout-with-github'

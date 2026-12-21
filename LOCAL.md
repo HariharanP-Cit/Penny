@@ -4,20 +4,13 @@ Run Penny on one computer with a browser and Node.js. The local server provides 
 
 ## 1. Run on your computer
 
-1. Install **Node.js 24 LTS** (latest 24.x, minimum 24.5) from https://nodejs.org/ and optionally [VS Code](https://code.visualstudio.com/). Restart VS Code after installing Node.
-2. Extract the entire ZIP into a writable personal folder. Keep the files together. On Windows, use **Extract All** before launching.
-3. In VS Code choose **File → Open Folder** and select the inner **Penny** folder containing this README, local.mjs and package.json.
-4. Choose **Terminal → New Terminal**. Run these two commands one at a time.
-
-   ~~~sh
-   node --version
-   node --use-env-proxy local.mjs
-   ~~~
-
-   The first command should print v24.5.0 or later in the 24.x series. You can also use **npm start** in place of the second command. For later launches on Windows, double-click **Start Penny.cmd**. On macOS or Linux, run **sh "Start Penny.command"** from this folder.
+1. The Penny-Live release ZIP for Windows x64 includes Node 24 in runtime/. A Git checkout needs Node 24 installed. You can also install Node 24 LTS on other platforms.
+2. Extract the full ZIP, open the Penny folder in VS Code and select Terminal → New Terminal.
+3. Run **npm start** or **node start.cjs**. On Windows x64 you can also run **.\runtime\node.exe local.mjs** or double-click **Start Penny.cmd** without installing Node.
+4. Wait for the local address.
 5. When the terminal prints “Open”, visit **[http://127.0.0.1:3000/](http://127.0.0.1:3000/)** on that computer. Use this exact address. Keep the terminal open. Opening dist/index.html directly skips the API.
 6. To save holdings, open [local sign-in](http://127.0.0.1:3000/signin-locally). Enter a username (3–32 English letters, digits or underscores) and a unique password (10–128 characters). Click **Create account** the first time. Use **Sign in** on subsequent visits. Guest data stays in that browser and does not automatically move into your account.
-7. Add a holding with quantity and cost. Reload to verify it was saved. Press **Ctrl+C** in the terminal to stop Penny. Repeat step 4 to restart. Sign in again after the seven-day session expires.
+7. Add a holding with quantity and cost. Reload to verify it was saved. Press **Ctrl+C** in the terminal to stop Penny. Repeat step 3 to restart. Sign in again after the seven-day session expires.
 
 ### Storage and safety
 
@@ -38,7 +31,7 @@ Daily closes can lag by exchange, holiday or provider. Sources in bulk.mjs inclu
 - **Node missing or unknown flag** — Install the latest Node 24 LTS, reopen the terminal and check node --version. If PowerShell blocks npm.ps1, use the direct node command above.
 - **Port in use** — Stop the other server using port 3000 before starting or testing. If the browser reports Forbidden, use 127.0.0.1 instead of localhost.
 - **Missing files or read-only database** — Open the extracted folder containing local.mjs and use a writable location. Keep data/ when moving.
-- **Stale quotes** — Look for provider errors in the terminal, check connectivity and compare the exchange dates. The proxy flag respects system environment variables HTTP_PROXY, HTTPS_PROXY and NO_PROXY.
+- **Stale quotes** — Look for provider errors in the terminal, check connectivity and compare the exchange dates. The launcher on recent Node versions respects system environment variables HTTP_PROXY, HTTPS_PROXY and NO_PROXY.
 - With Penny stopped, run **node independent/local-test.mjs** to test account creation, isolation, restart persistence and logout using a temporary database. **npm test** checks simulated GitHub authentication, the interface, listings and model.
 
 ### Code map

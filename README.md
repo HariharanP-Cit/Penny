@@ -1,4 +1,23 @@
-# Penny for Windows
+# Penny 1.1 • Streaming watchlists and portfolios
+
+[Download the Windows x64 ZIP](https://github.com/HariharanP-Cit/Penny/releases/download/v1.1.0/Penny-Live-v1.1.0.zip) or clone this repository with Node.js 24 LTS. **The older v1.0.0 installer does not include streaming.** The ZIP launches the local web app and does not install a Windows task.
+
+1. Close other Penny servers. Extract the entire ZIP. Open **Penny** in VS Code and run **npm start**, or double-click **Start Penny.cmd** on Windows x64. The release ZIP bundles Node. A Git clone or GitHub-generated source archive requires Node separately.
+2. Visit http://127.0.0.1:3000/ and add a stock to your watchlist or portfolio. The ZIP saves accounts in data/penny.sqlite. To migrate an existing local database, stop both versions and back up both data folders first. Copy the old data folder into a fresh extraction before creating accounts. The desktop installer stores its database separately in %LOCALAPPDATA%\PennyData.
+3. Penny automatically attempts the unofficial Yahoo Finance WebSocket for tracked symbols. This sends ticker symbols to Yahoo. The service may delay, restrict or block data. To turn off subscriptions use **Data & account → Streaming prices → Pause streaming**.
+4. For direct feeds, open **Data & account → Streaming prices**. Enter either or both credentials and select **Connect**.
+   - **US** — Create a [Finnhub account](https://finnhub.io/register) and copy your API key from the dashboard. The trade stream uses the key in the provider's WebSocket URL. Free coverage may be limited to certain venues. Other tabs using the same key can interfere with the connection.
+   - **India** — Use an eligible [Upstox developer account](https://upstox.com/developer/api-documentation/) and generate an access token through your developer app. Paste the access token, never the app secret or password. Renew expired tokens. Penny uses the local backend to request a short-lived WebSocket URL and matches exact NSE/BSE symbols to exchange instrument keys.
+   - Credentials are held in memory for this page session. Reloading clears them. **Clear keys** returns to Yahoo. Never paste keys into GitHub, chat or screenshots. Quotes depend on account eligibility, exchange hours, connectivity, entitlements and provider limits. Check current plan terms before use or redistribution.
+5. Open **Watchlist** or **Portfolio**. A connected socket can be waiting for its first trade. Check each row's source, time and date. The selected detail, holdings and watchlist are prioritized in that order. Limits are 100 Yahoo, 50 Finnhub and 200 Upstox symbols per session. Unsupported or excess symbols retain dated data where available. Disconnects retry automatically. Mismatched or absent securities can remain unpriced.
+
+Incoming trades update displayed holdings, unrealized gains and currency totals twice a second when the page is active. A trade older than 90 seconds is labeled “Last trade”. Cached trades expire after 24 hours. Without a trade the app shows the available dated price. Finnhub percentage changes use a previous dated price when available. LSTM inputs, screeners and historic ratios still use daily data. Closing the page stops streaming. The hosted site and optional Cloudflare deployment have separate backends and are outside this local update.
+
+### Verification
+
+Run **npm test** for the base suite. For the simulated browser test, install Playwright and its Chromium browser in a development environment and run **node independent/live-test.cjs** with a local Penny server running. Set TEST_URL for a different test port and CHROMIUM for a system browser. Synthetic ticks verify routing, timestamps, valuation and edit preservation. They do not verify a particular subscription or live exchange latency.
+
+## Windows installer v1.0.0 (earlier release)
 
 A desktop workspace for Indian and US stocks. Screen penny stocks and valuation ratios, track a portfolio and watchlist, compare stocks and explore experimental LSTM forecasts.
 

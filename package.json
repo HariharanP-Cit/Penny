@@ -11,9 +11,9 @@
     "db:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "npm run build && wrangler deploy",
     "test": "npm run build && node independent/test.mjs && node ui-test.cjs && node listing-test.cjs",
-    "refresh": "npm run build && node --use-env-proxy independent/refresh.mjs",
+    "refresh": "npm run build && node start.cjs refresh",
     "dry-run": "npm run build && wrangler deploy --dry-run",
-    "start": "node --use-env-proxy local.mjs"
+    "start": "node start.cjs"
   },
   "devDependencies": {
     "wrangler": "4.176.0"

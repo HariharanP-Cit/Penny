@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 node independent/build.mjs
 mkdir -p windows/build/windows
 cp -R .local-build drizzle local.mjs windows/build/
-cp windows/desktop.mjs windows/client.js windows/build/windows/
+cp windows/desktop.mjs windows/client.js windows/upstox.mjs windows/build/windows/
 cd windows
 if [ ! -e build/node.exe ]; then
  curl -fsSL https://nodejs.org/dist/v24.24.0/win-x64/node.exe -o build/node.exe

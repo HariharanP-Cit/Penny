@@ -38,9 +38,20 @@ function toggle(k,field){
 }
 function go(t){if(t===3||t===6)unique(db.lots.map(l=>l.k)).forEach(automatic);tab=t;$('modal').close();$('side').classList.remove('open');render();scrollTo(0,0)}
 function pop(html){$('modal').innerHTML='<div class=line><b>Penny</b>'+btn(ico('x')+' Close',"$('modal').close()",'ghost')+'</div><hr>'+html;$('modal').showModal();lucide.createIcons()}
+const marketQuote=k=>globalThis.pennyLive?.read(k)??quote(k)
+function priceCell(k){
+ const q=marketQuote(k)
+ if(!q.p)return '<small>View</small>'
+ const label=q.t?q.source+' · '+q.date:(q.snapshot?'Snapshot ':q.source?.startsWith('Twelve')?'Twelve Data ':q.source==='CSV'?'CSV ':'Close ')+q.date
+ return money(k,q.p)+'<small>'+pct(q.change)+' · '+esc(label)+(q.date<datesByMarket[venue(k)]?' · Older':'')+'</small>'
+}
+function tradeDetail(k){
+ const q=marketQuote(k)
+ return '<div class=big>'+money(k,q.p)+' '+pct(q.change)+'</div><p>'+esc(q.date||'No archived price')+' · '+esc(q.source||'No daily history')+'</p>'
+}
 function row(k,extra=''){
  let i=idx(k),q=quote(k)
- return btn('<span class=logo>'+esc(symbol(k)[0])+'</span><div style="overflow-wrap:anywhere">'+esc(symbol(k))+'<small>'+esc(directory[k])+' · '+esc(k.split(':')[0])+(group(k)==='stock'?'':' · '+labels[group(k)])+'</small></div>'+extra+'<div class=end>'+(q.p?money(k,q.p)+'<small>'+pct(q.change)+' · '+(q.snapshot?'Snapshot ':'')+esc(q.date)+(q.date<datesByMarket[venue(k)]?' · Older':'')+'</small>':'<small>View</small>')+'</div>','detail('+i+')','row')
+ return btn('<span class=logo>'+esc(symbol(k)[0])+'</span><div style="overflow-wrap:anywhere">'+esc(symbol(k))+'<small>'+esc(directory[k])+' · '+esc(k.split(':')[0])+(group(k)==='stock'?'':' · '+labels[group(k)])+'</small></div>'+extra+'<div class=end data-quote="'+i+'">'+priceCell(k)+'</div>','detail('+i+')','row')
 }
 const list=a=>a.filter(k=>Object.hasOwn(directory,k)).map(k=>row(k)).join('')||'<p>No listings here yet. Search for a company or load market data.</p>'
 function tabs(names,value,action){return '<div class=tabs>'+names.map((s,i)=>btn(s,action.replace('@',i),i===value?'active':'')).join('')+'</div>'}
@@ -179,7 +190,7 @@ function estimate(k){
 }
 function priceBlock(k){
  let q=quote(k)
- return '<div class=big>'+money(k,q.p)+' '+pct(q.change)+'</div><p>'+esc(q.date||'No archived price')+' · '+esc(q.source||'No daily history')+'</p>'+chart(k)+'<p>P/E '+fmt(q.pe)+' · Revenue growth '+pct(q.growth)+' · Yield '+pct(q.yield)+'</p>'+(q.discount!=null?'<p>Versus 120-session average '+pct(-q.discount)+'</p>':'')+(india(k)&&q.pe>0?'<small>'+(q.source==='CSV'?'Imported ratio':k.startsWith('BSE:')?'BSE close divided by earnings implied by a same-day NSE ISIN match.':'NSE daily symbol P/E.')+'</small>':'')+(q.trailing?'<p>P/E supplied by US snapshot provider</p>':'')+(q.end?'<small>SEC annual figures through '+esc(q.end)+'</small>':'')+(q.p<(india(k)?50:5)?'<p>Speculative price band. Verify liquidity and dilution.</p>':'')+(q.pe>0&&q.pe<18?'<p>Matches the value screen. Check whether earnings include one-time gains.</p>':'')
+ return '<div id=tradeDetail>'+tradeDetail(k)+'</div>'+chart(k)+'<p>P/E '+fmt(q.pe)+' · Revenue growth '+pct(q.growth)+' · Yield '+pct(q.yield)+'</p>'+(q.discount!=null?'<p>Versus 120-session average '+pct(-q.discount)+'</p>':'')+(india(k)&&q.pe>0?'<small>'+(q.source==='CSV'?'Imported ratio':k.startsWith('BSE:')?'BSE close divided by earnings implied by a same-day NSE ISIN match.':'NSE daily symbol P/E.')+'</small>':'')+(q.trailing?'<p>P/E supplied by US snapshot provider</p>':'')+(q.end?'<small>SEC annual figures through '+esc(q.end)+'</small>':'')+(q.p<(india(k)?50:5)?'<p>Speculative price band. Verify liquidity and dilution.</p>':'')+(q.pe>0&&q.pe<18?'<p>Matches the value screen. Check whether earnings include one-time gains.</p>':'')
 }
 function widget(k){
  const params=encodeURIComponent(JSON.stringify({symbol:india(k)?k.replace(/-(SM|BE|ST|BZ|SZ)$/,''):k.replace('-','.'),width:'100%',isTransparent:false,colorTheme:'light',locale:'en'}))
@@ -199,22 +210,26 @@ function addLot(i){db.lots.push({k:id(i),n:+$('qty').value,c:+$('cost').value});
 function remove(j){if(confirm('Remove this lot?')){db.lots.splice(j,1);save();render()}}
 function totals(lots){
  let cost=0,value=0,next=0
- for(let {k,n,c} of lots){cost+=n*c;value+=n*quote(k).p;next+=n*models[k]?.next}
+ for(let {k,n,c} of lots){cost+=n*c;value+=n*marketQuote(k).p;next+=n*models[k]?.next}
  return {cost,value,next}
+}
+function valuation(ind){
+ const lots=db.lots.filter(l=>india(l.k)===ind),{cost,value}=totals(lots),m=p=>money(ind?'NSE:':'US:',p)
+ return '<div class=big>'+m(value)+' '+pct(cost?(value/cost-1)*100:null)+'</div><p>Cost '+m(cost)+' · Gain '+m(value-cost)+'</p>'
 }
 function portfolio(){
  let a=unique(db.lots.map(l=>l.k))
  return '<div class="flex wrap block">'+btn('Add a stock','openSearch()','primary')+btn('Refresh holdings','loadSet(unique(db.lots.map(l=>l.k)))')+btn('Forecast portfolio','run(['+a.map(idx)+'])')+'</div><div class=split>'+[true,false].map(ind=>{
  let lots=db.lots.filter(l=>india(l.k)===ind),{cost,value,next}=totals(lots),m=p=>money(ind?'NSE:':'US:',p)
- return card(ind?'India · INR':'United States · USD','<div class=big>'+m(value)+' '+pct(cost?(value/cost-1)*100:null)+'</div><p>Cost '+m(cost)+' · Gain '+m(value-cost)+'</p><p>After each holding’s last close '+(lots.length?m(next):'—')+'</p>'+lots.map(l=>'<div class=line>'+row(l.k,'<small>'+l.n+' × '+m(l.c)+'</small>')+btn(ico('trash-2'),'remove('+db.lots.indexOf(l)+')','ghost')+'</div>').join(''))
+ return card(ind?'India · INR':'United States · USD','<div id="valuation'+ind+'">'+valuation(ind)+'</div>'+'<p>After each holding’s last close '+(lots.length?m(next):'—')+'</p>'+lots.map(l=>'<div class=line>'+row(l.k,'<small>'+l.n+' × '+m(l.c)+'</small>')+btn(ico('trash-2'),'remove('+db.lots.indexOf(l)+')','ghost')+'</div>').join(''))
  }).join('')+'</div>'+card('Consolidated value',combined()+'<p>Totals require every price. Open lots only, excluding fees and dividends. FX held constant.</p>')
 }
 function combined(){
  let a=totals(db.lots.filter(l=>india(l.k))),b=totals(db.lots.filter(l=>!india(l.k)))
- return '<label>INR per USD<input type=number min=.001 step=any value="'+(db.fx||'')+'" onchange="db.fx=+this.value>0?+this.value:null;save();render()"></label>'+(db.fx?'<div class=big>₹'+fmt(a.value+b.value*db.fx)+'</div>After each holding’s last close ₹'+fmt(a.next+b.next*db.fx):'')
+ return '<label>INR per USD<input type=number min=.001 step=any value="'+(db.fx||'')+'" onchange="db.fx=+this.value>0?+this.value:null;save();render()"></label>'+(db.fx?'<div class=big id=converted>₹'+fmt(a.value+b.value*db.fx)+'</div>After each holding’s last close ₹'+fmt(a.next+b.next*db.fx):'')
 }
 function settings(){
- return card(guest?'Guest workspace':'Signed in with ChatGPT',(guest?'<p>Guest holdings stay in this browser. Signing in opens a separate cloud workspace.</p><a target="_top" href="/signin-with-chatgpt?returnTo=/">Sign in with ChatGPT</a>':'<p>Your watchlist, journal, comparisons and holdings sync to your private account.</p><a target="_top" href="/signout-with-chatgpt?returnTo=/">Sign out</a>')+'<hr>'+btn('Export workspace','backup()'))+
+ return (globalThis.pennyLive?.controls()||'')+card(guest?'Guest workspace':'Signed in with ChatGPT',(guest?'<p>Guest holdings stay in this browser. Signing in opens a separate cloud workspace.</p><a target="_top" href="/signin-with-chatgpt?returnTo=/">Sign in with ChatGPT</a>':'<p>Your watchlist, journal, comparisons and holdings sync to your private account.</p><a target="_top" href="/signout-with-chatgpt?returnTo=/">Sign out</a>')+'<hr>'+btn('Export workspace','backup()'))+
  card('Optional data override', '<p>'+(feed?'Shared feed configured.':'The free daily archive works without a key.')+' Connect a personal browser-safe key for on-demand quotes. It goes directly to Twelve Data and clears on reload. Availability, delays and quotas depend on your plan.</p><label>Personal API key<input type=password id=key autocomplete=off></label>'+btn('Connect and load tracked stocks',"key=$('key').value.trim();loadSet(tracked().length?tracked():featured)",'primary'))+
  card('Import quotes and daily history','<p>CSV columns in order — exchange:symbol, closing price, daily change %, date, trailing P/E, revenue growth %, dividend yield %. Only the listing, price and date are required. Use one row per trading day for forecasts. Imported prices stay in memory until reload.</p><label>CSV file<input type=file accept=".csv" onchange="this.files[0]?.text().then(t=>$(\'csv\').value=t)"></label><label>Paste rows<textarea rows=4 id=csv placeholder="NSE:INFY,1500,0.8,2025-01-02,22,9,2.3"></textarea></label>'+btn('Import data','importCSV()','primary'))
 }
@@ -305,7 +320,7 @@ function openSearch(){scope=5;region=filter=offset=0;query='';go(1);$('find').fo
 function render(){
  $('side').innerHTML='<div class="brand flex"><b>'+ico('chart-no-axes-combined')+'</b>Penny</div><small>Workspace</small>'+pages.map((s,i)=>btn(ico(icons[i])+s,'go('+i+')',tab===i?'active':'')).join('')+'<p id=sync>'+(conflict?'Sync conflict':guest?'Guest · local only':'Cloud workspace')+'</p>'
  $('head').innerHTML=btn(ico('menu'),"$('side').classList.add('open')",'ghost')+btn(ico('search')+' Search stocks <kbd>⌘ K</kbd>','openSearch()','search')+'<div class=end></div>'+(guest?'<a href="/signin-with-chatgpt?returnTo=/" target="_top">Sign in</a>':btn('Account','go(8)'))+btn(ico('bell'),'go(5)','ghost')
- $('view').innerHTML='<div class="line wrap"><h1>'+pages[tab]+'</h1>'+btn(ico('plus')+' Add stock','openSearch()','primary')+'</div><p>'+reportDates()+'</p><p>'+esc(statusMsg)+'</p>'+[overview,discover,()=>card('Saved stocks',btn('Refresh quotes','loadSet(db.watch)')+list(db.watch)),portfolio,()=>card('Compare up to five stocks','<p>Open a company to add or remove it.</p>'+db.compare.map(k=>row(k,'<small>P/E '+fmt(quote(k).pe)+'<br>Growth '+pct(quote(k).growth)+'<br>Yield '+pct(quote(k).yield)+'</small>')).join('')),()=>card('Investment notes',Object.keys(db.notes).map(k=>row(k)+'<p>'+esc(db.notes[k])+'</p>'+(db.alerts[k]?(quote(k).p<=db.alerts[k]?'Triggered · ':'Watch below ')+money(k,db.alerts[k]):'')).join('')||'<p>Open a stock to record your reasons and a price alert.</p>'),forecasts,()=>card('Valuation','<p>Share price alone says little about value. Compare profits per share with price and check whether cash flow supports reported earnings.</p>')+card('Liquidity','<p>Thin trading makes exits harder. Check bid–ask spreads, daily turnover and dilution before considering penny stocks.</p>')+card('Portfolio risk','<p>Consider a 20% decline in your largest holding. Multiply its value by 0.2 and compare the loss with your total portfolio.</p>'),settings][tab]()+'<footer>Closing files via gokuln-oss/bse-bhavcopy-sync, NSE PE and index reports, Nasdaq and connerfrock-bit/stock-valuation. Additional prices via Ratio Exchange, riperdy-tech and veer0608/bhavcopy-pipeline. Directory from Kite and Alpha Vantage. Daily archives from <a href="https://huggingface.co/datasets/xxparthparekhxx/indian-stock-market-minute-data">xxparthparekhxx</a> and <a href="https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates">AYUSHKHAIRE</a>. US annual data from SEC 2025 frames. Prices may be delayed. Check dates before use. Educational research only.</footer>'
+ $('view').innerHTML='<div class="line wrap"><h1>'+pages[tab]+'</h1>'+btn(ico('plus')+' Add stock','openSearch()','primary')+'</div><p>'+reportDates()+'</p><p>'+esc(statusMsg)+'</p>'+([2,3].includes(tab)&&globalThis.pennyLive?'<div class="line wrap block"><small id=streamStatus>'+esc(pennyLive.status())+'</small>'+btn('Streaming settings','go(8)','ghost')+'</div>':'')+[overview,discover,()=>card('Saved stocks',btn('Refresh quotes','loadSet(db.watch)')+list(db.watch)),portfolio,()=>card('Compare up to five stocks','<p>Open a company to add or remove it.</p>'+db.compare.map(k=>row(k,'<small>P/E '+fmt(quote(k).pe)+'<br>Growth '+pct(quote(k).growth)+'<br>Yield '+pct(quote(k).yield)+'</small>')).join('')),()=>card('Investment notes',Object.keys(db.notes).map(k=>row(k)+'<p>'+esc(db.notes[k])+'</p>'+(db.alerts[k]?(quote(k).p<=db.alerts[k]?'Triggered · ':'Watch below ')+money(k,db.alerts[k]):'')).join('')||'<p>Open a stock to record your reasons and a price alert.</p>'),forecasts,()=>card('Valuation','<p>Share price alone says little about value. Compare profits per share with price and check whether cash flow supports reported earnings.</p>')+card('Liquidity','<p>Thin trading makes exits harder. Check bid–ask spreads, daily turnover and dilution before considering penny stocks.</p>')+card('Portfolio risk','<p>Consider a 20% decline in your largest holding. Multiply its value by 0.2 and compare the loss with your total portfolio.</p>'),settings][tab]()+'<footer>Closing files via gokuln-oss/bse-bhavcopy-sync, NSE PE and index reports, Nasdaq and connerfrock-bit/stock-valuation. Additional prices via Ratio Exchange, riperdy-tech and veer0608/bhavcopy-pipeline. Directory from Kite and Alpha Vantage. Daily archives from <a href="https://huggingface.co/datasets/xxparthparekhxx/indian-stock-market-minute-data">xxparthparekhxx</a> and <a href="https://huggingface.co/datasets/AYUSHKHAIRE/all-stock-market-data-daily-updates">AYUSHKHAIRE</a>. US annual data from SEC 2025 frames. Prices may be delayed. Check dates before use. Educational research only.</footer>'
  lucide.createIcons()
 }
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();openSearch()}})
