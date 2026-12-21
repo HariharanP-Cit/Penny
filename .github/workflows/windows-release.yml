@@ -1,0 +1,21 @@
+name: Publish Penny 1.0.0
+on:
+  push:
+    branches: [release/windows-1.0.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sha256sum -c SHA256SUMS.txt
+      - name: Publish verified installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 Penny-Setup-x64.exe SHA256SUMS.txt --target 98cf37fc88dc2f7a3bba18a08f7a694be82b5d4b --title "Penny 1.0.0 for Windows x64" --notes 'Download Penny-Setup-x64.exe for Windows 10 or 11 x64 with Microsoft Edge. Node.js is bundled. See the README for daily updates and optional Twelve Data quotes.
+
+          The installer is unsigned. Check the SHA-256 digest before running. Native Windows installation, scheduling and key storage have not been tested on Windows.'
