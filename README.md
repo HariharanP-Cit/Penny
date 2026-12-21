@@ -34,3 +34,7 @@ Quotes may be delayed or unavailable. Bulk prices are daily closes. Coverage var
 - To migrate the prior local edition, stop both editions, back up both folders and copy the old data\penny.sqlite to the new PennyData folder **before** creating new accounts. Existing destination records would be replaced.
 - Windows Settings → Apps → Penny → Uninstall removes the programs and scheduled task. Personal files remain in PennyData for recovery.
 - [Local development and optional cloud setup](LOCAL.md). For the Windows build use a clean Linux checkout with Node.js 24, curl, sha256sum and NSIS 3.11. Run **npm test** and **sh windows/build.sh**. The script verifies the pinned Windows runtime hash and packages the runtime license, local API and assets. Run the installer on a Windows test account to verify Edge launch, DPAPI, Task Scheduler and uninstall before broad distribution.
+
+## Optional publication by the repository owner
+
+The source ZIP contains Penny.bundle, a Git snapshot. Put Penny-Setup-x64.exe beside it. With Git and GitHub CLI installed and authenticated as HariharanP-Cit, run windows\Publish.cmd to publish this fixed snapshot and the verified installer to the public HariharanP-Cit/Penny repository. This step is unrelated to installing Penny.
