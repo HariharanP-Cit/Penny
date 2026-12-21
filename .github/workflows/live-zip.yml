@@ -1,0 +1,21 @@
+name: Publish Penny Live ZIP
+on:
+  push:
+    branches: [release/live-1.1.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sha256sum -c Penny-Live-SHA256.txt && unzip -tq Penny-Live-v1.1.0.zip
+      - name: Release local workspace
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.0 Penny-Live-v1.1.0.zip Penny-Live-SHA256.txt --target e3fdcacf15da1ebff9c28bb4be6aaf6aab256ea1 --title "Penny Live 1.1.0 · Windows x64 and VS Code ZIP" --notes 'Download **Penny-Live-v1.1.0.zip** for the bundled Windows runtime. Extract it and run Start Penny.cmd or npm start. See README for provider setup.
+
+          Watchlist and portfolio prices update from incoming trades. Unofficial Yahoo coverage may be limited or delayed. Optional Finnhub and Upstox credentials are session-only. Browser tests used simulated trades. Real account feeds and native Windows launch remain unverified. The v1.0.0 installer is unchanged.'
