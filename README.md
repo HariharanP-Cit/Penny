@@ -1,0 +1,36 @@
+# Penny for Windows
+
+A desktop workspace for Indian and US stocks. Screen penny stocks and valuation ratios, track a portfolio and watchlist, compare stocks and explore experimental LSTM forecasts.
+
+## Install
+
+1. Download **Penny-Setup-x64.exe** from the release. Use a 64-bit Windows 10 or 11 PC with Microsoft Edge and Windows PowerShell 5.1. No separately installed Node.js, Python or development tools are needed.
+2. Check the SHA-256 digest against the published checksum using PowerShell. The installer is unsigned. Windows may display an unknown publisher notice. Verify the source and hash before installing.
+   
+   ~~~powershell
+   Get-FileHash .\Penny-Setup-x64.exe -Algorithm SHA256
+   ~~~
+3. Run setup as the Windows user who will use Penny. Close older copies first. Open **Penny** from Start or the desktop. The dedicated Edge app window uses a separate profile and a local server on 127.0.0.1 port 3000. Stop any previous local Penny server first.
+4. Open **Data & account → Sign in locally**. Create a local username and password. Guest holdings stay in the Edge profile. Signing in starts a separate portfolio. No remote account or password recovery service is provided.
+
+## Daily updates while closed
+
+Setup registers a Windows Task Scheduler job named PennyDaily- followed by your Windows SID. At **07:30 local time** it runs Daily.exe without opening the workspace. Stay signed in to Windows and connected to the internet. The computer can be locked. Windows can catch up missed triggers when available. No updates can run while powered off. Launching Penny also checks feeds. Checks within 15 minutes can reuse cached results.
+
+Open Task Scheduler → Task Scheduler Library, find PennyDaily-… and choose **Run** to test. Inspect %LOCALAPPDATA%\PennyData\last-update.json for results and exchange dates. A cached result means a recent attempt already ran. Reload the workspace after downloads. If task registration is blocked by policy, create a daily basic task for %LOCALAPPDATA%\Programs\Penny\Daily.exe under your Windows account. Use Task Scheduler to change timing or disable the task.
+
+## API quotes
+
+1. Get a personal key from [Twelve Data](https://twelvedata.com/). Confirm the provider covers your exchange and supplies the required real-time entitlements. Keep the key private.
+2. Sign in locally and add a supported stock to your watchlist. Open **Data & account → Twelve Data quotes**, paste the key and choose **Save key and refresh**.
+3. Check the reported quote source and date. A saved key is used for tracked symbols at launch and for manual refreshes. Use **Refresh every 5 minutes** to opt into polling while the app is visible for this session. Requests consume quota per tracked stock. Select **Stop automatic quotes** or **Remove key** to stop. Avoid polling large lists on limited plans.
+4. Windows DPAPI protects the saved key under your Windows profile. Only the local server sends it to Twelve Data. No live credentials ship with the app. Daily background imports use the free bulk sources independently of this key.
+
+Quotes may be delayed or unavailable. Bulk prices are daily closes. Coverage varies across listings, ratios and trading days. Forecasts require sufficient historical prices and are experimental. Penny does not trade. Review data licenses before redistribution.
+
+## Maintenance
+
+- Data resides in %LOCALAPPDATA%\PennyData. Stop Penny and the updater before backing up the folder. Portfolio records are stored in readable SQLite. Protect your Windows account and backups. DPAPI credentials may require re-entry after migration.
+- To migrate the prior local edition, stop both editions, back up both folders and copy the old data\penny.sqlite to the new PennyData folder **before** creating new accounts. Existing destination records would be replaced.
+- Windows Settings → Apps → Penny → Uninstall removes the programs and scheduled task. Personal files remain in PennyData for recovery.
+- [Local development and optional cloud setup](LOCAL.md). For the Windows build use a clean Linux checkout with Node.js 24, curl, sha256sum and NSIS 3.11. Run **npm test** and **sh windows/build.sh**. The script verifies the pinned Windows runtime hash and packages the runtime license, local API and assets. Run the installer on a Windows test account to verify Edge launch, DPAPI, Task Scheduler and uninstall before broad distribution.

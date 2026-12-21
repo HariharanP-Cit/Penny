@@ -1,0 +1,21 @@
+{
+  "name": "penny-independent",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node independent/build.mjs",
+    "dev": "npm run build && wrangler dev --ip 127.0.0.1 --port 8787",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "npm run build && node independent/test.mjs && node ui-test.cjs && node listing-test.cjs",
+    "refresh": "npm run build && node --use-env-proxy independent/refresh.mjs",
+    "dry-run": "npm run build && wrangler deploy --dry-run",
+    "start": "node --use-env-proxy local.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

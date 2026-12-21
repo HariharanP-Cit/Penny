@@ -1,0 +1,14 @@
+{
+ "name": "penny",
+ "main": ".local-build/server.mjs",
+ "compatibility_date": "2025-10-01",
+ "workers_dev": true,
+ "preview_urls": false,
+ "assets": {"directory":".local-build/public","binding":"ASSETS"},
+ "d1_databases": [{
+   "binding":"DB",
+   "database_name":"penny-db",
+   "database_id":"00000000-0000-0000-0000-000000000000",
+   "migrations_dir":"drizzle"
+ }]
+}

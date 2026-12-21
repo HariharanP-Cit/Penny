@@ -1,0 +1,5 @@
+# Optional local GitHub OAuth App
+GITHUB_CLIENT_ID=""
+GITHUB_CLIENT_SECRET=""
+# Use a separate random value for your local updater
+UPDATE_TOKEN=""

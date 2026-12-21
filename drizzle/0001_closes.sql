@@ -1,0 +1,1 @@
+CREATE TABLE closes (market TEXT PRIMARY KEY, day TEXT NOT NULL, payload TEXT NOT NULL, checked INTEGER NOT NULL);

@@ -1,0 +1,24 @@
+name: Refresh Penny
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * *'
+permissions:
+  contents: read
+concurrency: penny-market-refresh
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node independent/build.mjs
+      - run: node independent/refresh.mjs
+        env:
+          PENNY_URL: ${{ vars.PENNY_URL }}
+          UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
